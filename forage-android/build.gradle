@@ -2,6 +2,7 @@ import com.joinforage.ShadowAarDependenciesPlugin
 
 plugins {
     alias(libs.plugins.android.library)
+    alias(libs.plugins.jetbrains.dokka)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.com.google.devtools.ksp)
     alias(libs.plugins.jetbrains.kotlinx.kover)
@@ -28,6 +29,12 @@ ext {
             'https://github.com/teamforage/forage-android-sdk/tree/main'
 }
 
+configurations.api.dependencies.withType(ExternalModuleDependency).configureEach { dep ->
+    if (dep.group == "androidx.databinding") {
+        dep.version { require(libs.versions.databinding.get()) }
+    }
+}
+
 configurations {
     all {
         // Sidestep "Error: commons-logging defines classes that conflict with classes now provided by Android."
@@ -36,15 +43,15 @@ configurations {
 }
 
 android {
-    namespace 'com.joinforage.forage.android'
+    namespace = 'com.joinforage.forage.android'
     compileSdk 33
 
     defaultConfig {
         minSdk 21
-        targetSdk 33
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles "consumer-rules.pro"
+        // Preserve the published AAR floor instead of inheriting compileSdk from AGP 9.
+        aarMetadata.minCompileSdk = 1
 
         buildConfigField 'String', 'PUBLISH_VERSION', "\"${PUBLISH_VERSION}\""
     }
@@ -64,19 +71,42 @@ android {
     }
 
     buildFeatures {
-        dataBinding true
-        buildConfig true
+        dataBinding = true
+        buildConfig = true
     }
 
     testOptions {
+        targetSdk = 33
         unitTests {
             includeAndroidResources = true
         }
     }
 
     lint {
-        sarifReport true
+        targetSdk = 33
+        sarifReport = true
     }
+}
+
+androidComponents {
+    beforeVariants(selector().all()) { it.enableUnitTest = true }
+}
+
+dokka {
+    dokkaSourceSets.named("release") { suppress.set(true) }
+    dokkaPublications.html.outputDirectory.set(rootProject.layout.projectDirectory.dir("reference-docs"))
+    pluginsConfiguration.html {
+        footerMessage.set('© 2023–2026 <a href="https://www.joinforage.com/" style="color: inherit; text-decoration: none;">Forage Technology Corporation</a>.')
+        separateInheritedMembers.set(true)
+    }
+}
+
+tasks.register("dokkaHtml") {
+    dependsOn("dokkaGeneratePublicationHtml")
+}
+
+kover {
+    reports.total.xml.xmlFile.set(layout.buildDirectory.file("reports/kover/xml/report.xml"))
 }
 
 // NOTE: this workaround is only necessary to support different
@@ -142,6 +172,7 @@ dependencies {
     testImplementation libs.hiroaki.core
     testImplementation libs.assertj.core
     testImplementation libs.json
+    testImplementation platform(libs.asm.bom)
     testImplementation libs.robolectric
     testImplementation libs.kotlin.test
     testImplementation libs.kotlinx.coroutines.test

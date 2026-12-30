@@ -3,7 +3,6 @@ package com.joinforage
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
@@ -91,7 +90,9 @@ class ShadowAarDependenciesPlugin : Plugin<Project> {
 
     private fun addInternalizeJARsTask(project: Project, targetPackageName: String, destinationPackageName: String) {
         project.tasks.register("internalizeJARs", ShadowJar::class.java) {
-            configurations = mutableListOf(project.configurations["internalJAR"] as FileCollection)
+            // Preserve the original Datadog Kotlin module names in the published AAR.
+            enableKotlinModuleRemapping.set(false)
+            configurations.add(project.configurations["internalJAR"])
 
             // the whole point is to move the aar artifacts to be under
             // the destinationPackageName's namespace to avoid collisions

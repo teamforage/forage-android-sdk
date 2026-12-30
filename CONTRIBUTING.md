@@ -2,7 +2,7 @@
 
 ## Android Studio
 
-This project was developed using [Android Studio Giraffe](https://developer.android.com/studio/releases), but you can also use Android Studio Hedgehog or Android Studio Iguana since they are also compatible with Android Gradle Plugin (AGP) version 8.1.X.
+Use Android Studio 2026.2.2 or newer. The project uses Android Gradle Plugin (AGP) 9.5, which older versions [do not support](https://developer.android.com/studio/releases#android_gradle_plugin_and_android_studio_compatibility).
 
 ## Get up and running locally
 
