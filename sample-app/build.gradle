@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace 'com.joinforage.android.example'
+    namespace = 'com.joinforage.android.example'
     compileSdk 34
 
     defaultConfig {
@@ -51,13 +51,13 @@ android {
         jvmTarget = '1.8'
     }
     buildFeatures {
-        dataBinding true
-        viewBinding true
-        compose true
+        dataBinding = true
+        viewBinding = true
+        compose = true
     }
 
     kapt {
-        correctErrorTypes true
+        correctErrorTypes = true
     }
 
     composeOptions {
